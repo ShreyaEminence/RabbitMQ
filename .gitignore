@@ -1,0 +1,16 @@
+cat <<EOF > .gitignore
+# Node.js
+node_modules/
+dist/
+.env
+
+# Next.js
+.next/
+out/
+
+# Logs
+*.log
+
+# Optional OS junk
+.DS_Store
+EOF

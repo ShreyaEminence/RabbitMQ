@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Mini E-Commerce</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2rem;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card img {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 0.8rem;
+        }
+
+        .card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .card button {
+            margin-top: 0.8rem;
+            padding: 0.5rem 1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .card button:hover {
+            background-color: #0056b3;
+        }
+
+        #status {
+            margin-top: 2rem;
+            font-size: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🛍️ Product Store</h1>
+    <div class="grid" id="productGrid"></div>
+    <p id="status"></p>
+
+    <script>
+        const grid = document.getElementById('productGrid');
+        const status = document.getElementById('status');
+
+        async function fetchProducts() {
+            const res = await fetch('http://localhost:3000/products');
+            const products = await res.json();
+
+            products.forEach((product) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                card.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" />
+          <h3>${product.name}</h3>
+          <p>₹${product.price}</p>
+          <button onclick="placeOrder(${product.id})">Order Now</button>
+        `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        async function placeOrder(productId) {
+            const res = await fetch('http://localhost:3000/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId }),
+            });
+
+            const result = await res.json();
+            status.textContent = result.message;
+        }
+
+        fetchProducts();
+    </script>
+</body>
+
+</html>
