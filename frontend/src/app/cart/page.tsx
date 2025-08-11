@@ -4,6 +4,7 @@ import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { removeFromCart, updateQuantity, clearCart } from '@/store/slices/cartSlice';
 import Header from '@/components/Header';
 import { useRouter } from 'next/navigation';
+import api from '@/utils/api';
 
 export default function CartPage() {
   const { items, total } = useAppSelector((state) => state.cart);
@@ -14,29 +15,30 @@ export default function CartPage() {
 
   const handleCheckout = async () => {
     if (!user) {
-      router.push('/login');
+      alert('Please login to checkout');
       return;
     }
 
     try {
-      // Process each item in cart
-      for (const item of safeItems) {
-        await fetch('http://localhost:3000/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            productId: item.product._id,
-            quantity: item.quantity,
-            userId: user.id
-          }),
-        });
+      // ✅ Use new cart order endpoint
+      const response = await api.post('/place-cart-order', {
+        items: safeItems.map(item => ({
+          productId: item.product._id,
+          quantity: item.quantity
+        })),
+        userId: user._id || user.id
+      });
+
+      if (response.status === 200 || response.status === 201) {
+        alert(`✅ Successfully placed ${response.data.totalOrders} order(s)! Check your email for confirmation.`);
+        dispatch(clearCart());
+        router.push('/orders');
+      } else {
+        alert('Failed to place orders');
       }
-      
-      dispatch(clearCart());
-      alert('Order placed successfully! Check your  for confirmation.');
-      router.push('/');
-    } catch (error) {
-      alert('Failed to place order. Please try again.');
+    } catch (error: any) {
+      console.error('Checkout error:', error);
+      alert(`Error during checkout: ${error.response?.data?.message || error.message}`);
     }
   };
 

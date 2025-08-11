@@ -14,7 +14,7 @@ const products = [
     name: 'Sony WH-1000XM4',
     price: 1500,
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop',
-    category: 'headphones',
+    category: 'accessories',
     stock: 50,
     description: 'Industry-leading noise canceling wireless headphones.'
   },
@@ -22,7 +22,7 @@ const products = [
     name: 'iPhone 15 Pro',
     price: 25000,
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop',
-    category: 'smartphones',
+    category: 'phones',
     stock: 20,
     description: 'The most advanced iPhone ever with A17 Pro chip.'
   },
@@ -38,7 +38,7 @@ const products = [
     name: 'Bose QuietComfort 45',
     price: 2000,
     image: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&h=300&fit=crop',
-    category: 'headphones',
+    category: 'accessories',
     stock: 30,
     description: 'Premium noise-canceling headphones for ultimate comfort.'
   },
@@ -46,7 +46,7 @@ const products = [
     name: 'Samsung Galaxy S24',
     price: 29000,
     image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop',
-    category: 'smartphones',
+    category: 'phones',
     stock: 25,
     description: 'Latest Samsung flagship with AI-powered features.'
   },
@@ -62,7 +62,7 @@ const products = [
     name: 'Apple AirPods Pro',
     price: 3500,
     image: 'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=400&h=300&fit=crop',
-    category: 'headphones',
+    category: 'accessories',
     stock: 40,
     description: 'Wireless earbuds with active noise cancellation.'
   },
@@ -70,7 +70,7 @@ const products = [
     name: 'Google Pixel 8',
     price: 21000,
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop',
-    category: 'smartphones',
+    category: 'phones',
     stock: 18,
     description: 'Google\'s flagship with advanced camera capabilities.'
   },
@@ -86,7 +86,7 @@ const products = [
     name: 'Sennheiser HD 660S',
     price: 2800,
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop',
-    category: 'headphones',
+    category: 'accessories',
     stock: 15,
     description: 'Open-back headphones for audiophiles.'
   },
@@ -94,9 +94,49 @@ const products = [
     name: 'OnePlus 12',
     price: 22000,
     image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop',
-    category: 'smartphones',
+    category: 'phones',
     stock: 22,
     description: 'Flagship killer with Hasselblad camera system.'
+  },
+  {
+    name: 'iPad Pro 12.9"',
+    price: 35000,
+    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop',
+    category: 'tablets',
+    stock: 15,
+    description: 'Professional tablet with M2 chip and Apple Pencil support.'
+  },
+  {
+    name: 'Samsung Galaxy Tab S9',
+    price: 28000,
+    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop',
+    category: 'tablets',
+    stock: 20,
+    description: 'Android tablet with S Pen and AMOLED display.'
+  },
+  {
+    name: 'Logitech MX Master 3',
+    price: 1200,
+    image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=300&fit=crop',
+    category: 'accessories',
+    stock: 35,
+    description: 'Premium wireless mouse with ergonomic design.'
+  },
+  {
+    name: 'Mechanical Keyboard',
+    price: 800,
+    image: 'https://images.unsplash.com/photo-1541140532154-b262d2c0999b?w=400&h=300&fit=crop',
+    category: 'accessories',
+    stock: 25,
+    description: 'RGB mechanical keyboard with Cherry MX switches.'
+  },
+  {
+    name: '4K Webcam',
+    price: 600,
+    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=300&fit=crop',
+    category: 'accessories',
+    stock: 18,
+    description: 'Professional webcam for streaming and video calls.'
   }
 ];
 

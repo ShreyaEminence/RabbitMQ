@@ -23,18 +23,17 @@ import { Order, OrderSchema } from './schemas/order.schema';
       { name: Product.name, schema: ProductSchema },
       { name: Order.name, schema: OrderSchema },
     ]),
+    // ✅ Fixed: Use environment variables for email config
     MailerModule.forRoot({
       transport: {
-        host: 'smtp.ethereal.email',
-        port: 587,
-        secure: false,
+        service: 'gmail',
         auth: {
-          user: 'delmer.purdy76@ethereal.email',
-          pass: 'uWaeNfKwvsRVEhxNgu',
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS,
         },
       },
       defaults: {
-        from: '"TechStore" <delmer.purdy76@ethereal.email>',
+        from: `"TechStore" <${process.env.EMAIL_USER}>`,
       },
     }),
   ],

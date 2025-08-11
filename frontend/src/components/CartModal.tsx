@@ -2,6 +2,7 @@
 
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import api from '@/utils/api';
 
 interface CartModalProps {
   isOpen: boolean;
@@ -19,23 +20,19 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
     }
 
     try {
-      // Process each item in cart
-      for (const item of cart.items) {
-        await fetch('http://localhost:3000/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            productId: item.product.id,
-            quantity: item.quantity 
-          }),
-        });
-      }
-      
+      // ✅ Fixed: Access _id through the product property
+      await api.post('/place-order', {
+        productId: cart.items[0].product._id, // ✅ Fixed: items[0].product._id
+        quantity: cart.items[0].quantity,
+        userId: user._id || user.id
+      });
+
       clearCart();
       onClose();
       alert('Order placed successfully! Check your email for confirmation.');
-    } catch (error) {
-      alert('Failed to place order. Please try again.');
+    } catch (error: any) {
+      console.error('Checkout error:', error);
+      alert(`Error during checkout: ${error.response?.data?.message || error.message}`);
     }
   };
 
@@ -67,7 +64,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
         ) : (
           <div className="space-y-4">
             {cart.items?.map((item) => (
-              <div key={item.product.id} className="flex items-center space-x-4 p-4 border rounded-lg">
+              <div key={item.product._id} className="flex items-center space-x-4 p-4 border rounded-lg">
                 <img
                   src={item.product.image}
                   alt={item.product.name}
@@ -79,14 +76,14 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
                 </div>
                 <div className="flex items-center space-x-2">
                   <button
-                    onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                    onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
                     className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300"
                   >
                     -
                   </button>
                   <span className="w-8 text-center">{item.quantity}</span>
                   <button
-                    onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                    onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
                     className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center hover:bg-gray-300"
                   >
                     +
@@ -95,7 +92,7 @@ export default function CartModal({ isOpen, onClose }: CartModalProps) {
                 <div className="text-right">
                   <p className="font-semibold">₹{item.product.price * item.quantity}</p>
                   <button
-                    onClick={() => removeFromCart(item.product.id)}
+                    onClick={() => removeFromCart(item.product._id)}
                     className="text-red-500 text-sm hover:text-red-700"
                   >
                     Remove

@@ -10,17 +10,29 @@ export interface Product {
 }
 
 export interface Order {
+  _id?: string;
   productId: string;
   quantity?: number;
   userId?: string;
+  totalPrice?: number;
+  status?: string;
+  shippingAddress?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface OrderResponse {
   message: string;
+  order?: Order;
+  product?: Product;
+  quantity?: number;
+  trackingStarted?: boolean;
+  emailSent?: boolean;
 }
 
 export interface User {
-  id: string;
+  _id: string; // ✅ Fixed: Use _id for MongoDB
+  id?: string; // ✅ Keep id as optional for compatibility
   email: string;
   name: string;
 }
@@ -49,4 +61,22 @@ export interface CartItem {
 export interface Cart {
   items: CartItem[];
   total: number;
+}
+
+// ✅ Add missing types
+export interface OrderDetails {
+  order: Order & {
+    productId: Product; // Populated product
+  };
+}
+
+export interface OrderStatus {
+  orderId: string;
+  currentStatus: string;
+  orderDetails: {
+    status: string;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  trackingInfo: any;
 } 

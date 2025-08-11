@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAppSelector } from '@/store/hooks';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import api from '@/utils/api';
 
 interface Order {
   _id: string;
@@ -34,15 +35,24 @@ export default function OrdersPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3000/orders/${user?.id}`);
-      if (response.ok) {
-        const data = await response.json();
-        setOrders(data.orders);
-      } else {
-        setError('Failed to fetch orders');
+      
+      const userId = user?._id || user?.id; // ✅ Both _id and id are valid
+      
+      if (!userId) {
+        setError('User ID not found');
+        return;
       }
-    } catch (error) {
-      setError('Failed to fetch orders');
+      
+      const response = await api.get(`/user-orders/${userId}`);
+      
+      if (response.data && response.data.orders) {
+        setOrders(response.data.orders);
+      } else {
+        setOrders([]);
+      }
+    } catch (error: any) {
+      console.error('Error fetching orders:', error);
+      setError(error.response?.data?.message || 'Failed to fetch orders');
     } finally {
       setLoading(false);
     }

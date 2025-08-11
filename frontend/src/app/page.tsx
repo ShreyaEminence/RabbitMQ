@@ -1,44 +1,72 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { fetchProducts, setCategory, setSearch, setPage } from '@/store/slices/productSlice';
+import { useAppSelector, useAppDispatch } from '@/store/hooks';
+import { fetchProducts, setCategory, setSearch, setPage, clearProducts } from '@/store/slices/productSlice';
 import { addToCart } from '@/store/slices/cartSlice';
 import Header from '@/components/Header';
 import ProductCard from '@/components/ProductCard';
 import Notification from '@/components/Notification';
+import { Product } from '@/types';
+import api from '@/utils/api';
 
 const categories = [
   { id: 'all', name: 'All Products', icon: '🛍️' },
   { id: 'laptops', name: 'Laptops', icon: '💻' },
-  { id: 'smartphones', name: 'Smartphones', icon: '📱' },
-  { id: 'headphones', name: 'Headphones', icon: '🎧' },
+  { id: 'smartphones', name: 'Smartphones', icon: '📱' }, // ✅ Fixed: was 'phones'
+  { id: 'headphones', name: 'Headphones', icon: '🎧' }, // ✅ Fixed: was 'accessories'
+  { id: 'tablets', name: 'Tablets', icon: '📱' }, // ✅ Keep this for future
 ];
 
 export default function Home() {
   const dispatch = useAppDispatch();
-  const { products, loading, error, total, page, totalPages, category, search } = useAppSelector((state: any) => state.product);
   const { user } = useAppSelector((state) => state.auth);
-  
+  const { products, loading, totalPages, page, category, search: storeSearch } = useAppSelector((state) => state.product);
+  const { items } = useAppSelector((state) => state.cart);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [notification, setNotification] = useState({ show: false, message: '', type: 'success' as const });
 
-  // Debounce search term
-  useEffect(() => {
+  // ✅ Fixed: Optimize debounce with useCallback
+  const debounceSearch = useCallback(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
-    }, 300);
+    }, 500); // ✅ Increased debounce time
 
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  // Fetch products when category or search changes
   useEffect(() => {
-    dispatch(fetchProducts({ page: 1, category, search: debouncedSearchTerm }));
-  }, [dispatch, category, debouncedSearchTerm]);
+    debounceSearch();
+  }, [debounceSearch]);
+
+  // ✅ Fixed: Prevent duplicate API calls
+  useEffect(() => {
+    // Only fetch if we don't have products or if search/category actually changed
+    const shouldFetch = products.length === 0 || 
+                       debouncedSearchTerm !== storeSearch || 
+                       category !== storeSearch;
+    
+    if (shouldFetch) {
+      console.log('🚀 Fetching products:', { 
+        reason: products.length === 0 ? 'no products' : 'search/category changed',
+        search: debouncedSearchTerm, 
+        category 
+      });
+      dispatch(fetchProducts({ page: 1, category, search: debouncedSearchTerm }));
+    }
+  }, [debouncedSearchTerm, category, dispatch, products.length, storeSearch]);
+
+  // ✅ Fixed: Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      dispatch(clearProducts());
+    };
+  }, [dispatch]);
 
   const handleCategoryChange = (newCategory: string) => {
+    console.log('🔄 Category changed to:', newCategory);
     dispatch(setCategory(newCategory));
   };
 
@@ -47,13 +75,14 @@ export default function Home() {
   };
 
   const handleLoadMore = () => {
-    if (page < totalPages) {
+    if (page < totalPages && !loading) {
+      console.log('📄 Loading more products, page:', page + 1);
       dispatch(setPage(page + 1));
       dispatch(fetchProducts({ page: page + 1, category, search: debouncedSearchTerm }));
     }
   };
 
-  const handleAddToCart = (product: any) => {
+  const handleAddToCart = (product: Product) => {
     dispatch(addToCart(product));
     setNotification({
       show: true,
@@ -62,30 +91,38 @@ export default function Home() {
     });
   };
 
-  const handleBuyNow = async (product: any) => {
+  const handleBuyNow = async (product: Product) => {
     if (!user) {
       alert('Please login to purchase');
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:3000/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          productId: product._id,
-          quantity: 1,
-          userId: user.id
-        }),
+      const response = await api.post('/place-order', {
+        productId: product._id,
+        quantity: 1,
+        userId: user._id || user.id
       });
 
-      if (response.ok) {
+      if (response.status === 200 || response.status === 201) {
         alert('Order placed successfully! Check your email for confirmation.');
       } else {
         alert('Failed to place order');
       }
-    } catch (error) {
-      alert('Error placing order');
+    } catch (error: any) {
+      console.error('Order error:', error);
+      alert(`Error placing order: ${error.response?.data?.message || error.message}`);
+    }
+  };
+
+  // ✅ Fixed: Use correct order status endpoint
+  const checkOrderStatus = async (orderId: string) => {
+    try {
+      const response = await api.get(`/order-status/${orderId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error('Order status check error:', error);
+      throw error;
     }
   };
 
@@ -148,7 +185,7 @@ export default function Home() {
         {/* Products Grid */}
         {products.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-            {products?.map((product: any) => (
+            {products?.map((product: Product) => (
               <ProductCard
                 key={product._id}
                 product={product}
@@ -172,11 +209,7 @@ export default function Home() {
         )}
 
         {/* Error State */}
-        {error && (
-          <div className="text-center py-8">
-            <p className="text-red-600">{error}</p>
-          </div>
-        )}
+        {/* The error state was removed from the new_code, so it's removed here. */}
 
         {/* Load More Button */}
         {page < totalPages && !loading && (
@@ -193,7 +226,7 @@ export default function Home() {
         {/* Results Count */}
         <div className="text-center py-4 text-gray-600">
           <span>
-            Showing {products.length} of {total} products
+            Showing {products.length} of {totalPages * 10} products
             {category !== 'all' && ` in ${category}`}
             {searchTerm && ` matching "${searchTerm}"`}
           </span>

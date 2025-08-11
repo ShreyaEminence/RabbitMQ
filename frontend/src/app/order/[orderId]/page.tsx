@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import axios from 'axios';
+import api from '@/utils/api';
 
 interface OrderDetails {
   _id: string;
@@ -53,15 +55,19 @@ export default function OrderTrackingPage() {
   const fetchOrderDetails = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3000/order/${orderId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setOrder(data.order);
+      
+      // ✅ Fixed: Use correct endpoint
+      const response = await api.get(`/order-details/${orderId}`);
+      console.log('🔍 Order details response:', response.data);
+      
+      if (response.data && response.data.order) {
+        setOrder(response.data.order);
       } else {
-        setError('Failed to fetch order details');
+        setError('Order not found');
       }
-    } catch (error) {
-      setError('Failed to fetch order details');
+    } catch (error: any) {
+      console.error('❌ Error fetching order details:', error);
+      setError(error.response?.data?.message || 'Failed to fetch order details');
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
@@ -84,6 +84,26 @@ export class AuthService {
       };
     } catch (error) {
       throw new Error('User not found');
+    }
+  }
+
+  async validateToken(token: string): Promise<UserDocument> {
+    try {
+      // For now, we'll do a simple token validation
+      // In a real app, you'd verify JWT tokens here
+      
+      // Check if token exists in user document (you can add a token field to User schema)
+      // For now, let's just return a mock validation
+      
+      // You can implement proper JWT verification here:
+      // const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      // const user = await this.userModel.findById(decoded.userId);
+      
+      // For now, return a mock user to prevent errors
+      throw new HttpException('Token validation not implemented yet', HttpStatus.NOT_IMPLEMENTED);
+      
+    } catch (error) {
+      throw new HttpException('Invalid token', HttpStatus.UNAUTHORIZED);
     }
   }
 } 
